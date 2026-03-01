@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="My Budget"/>
+<meta name="theme-color" content="#0f1117"/>
+<title>My Budget</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f1117'/%3E%3Ctext y='68' x='50' text-anchor='middle' font-size='55'%3E💰%3C/text%3E%3C/svg%3E"/>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
+html,body{background:#0f1117;color:#e2e8f0;font-family:'Georgia',serif;overscroll-behavior:none;height:100%;}
+input,select,button,textarea{font-family:'Georgia',serif;}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:0.4;filter:invert(1);}
+#root{padding-top:env(safe-area-inset-top);}
+.page{padding-bottom:calc(80px + env(safe-area-inset-bottom));min-height:100vh;}
+
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#1a1d27;border-top:1px solid #2d3148;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 16px rgba(0,0,0,0.4);}
+.bnav button{flex:1;padding:8px 0 6px;background:none;border:none;color:#8892a4;font-size:9px;letter-spacing:0.06em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;text-transform:uppercase;}
+.bnav button.active{color:#6ee7b7;}
+.bnav button .bi{font-size:19px;}
+
+#ibanner{display:none;position:fixed;top:0;left:0;right:0;background:#1a1d27;border-bottom:1px solid #2d3148;padding:10px 16px;z-index:200;align-items:center;gap:10px;font-size:13px;color:#e2e8f0;}
+#ibanner button.inst{background:#10b981;border:none;border-radius:6px;color:#fff;padding:5px 12px;font-weight:bold;cursor:pointer;}
+#ibanner button.cls{background:none;border:none;color:#6b7280;font-size:20px;cursor:pointer;margin-left:auto;}
+
+.card{background:#1a1d27;border-radius:14px;padding:16px;border:1px solid #2d3148;margin-bottom:12px;}
+.card-title{font-size:10px;font-weight:bold;letter-spacing:0.15em;text-transform:uppercase;color:#8892a4;margin-bottom:12px;}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.kpi{border-radius:10px;padding:10px 12px;text-align:center;}
+.kpi-label{font-size:9px;font-weight:bold;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;}
+.kpi-value{font-size:18px;font-weight:bold;}
+.kpi-sub{font-size:10px;margin-top:2px;opacity:0.75;}
+.prog-wrap{height:6px;background:#2d3148;border-radius:3px;overflow:hidden;}
+.prog-bar{height:100%;border-radius:3px;transition:width 0.4s ease;}
+
+.finput{background:#22263a;border:1.5px solid #2d3148;border-radius:8px;color:#e2e8f0;padding:11px 12px;font-size:16px;font-family:'Georgia',serif;outline:none;width:100%;-webkit-appearance:none;appearance:none;}
+.finput:focus{border-color:#6ee7b7;}
+select.finput{cursor:pointer;}
+select.finput option{background:#22263a;color:#e2e8f0;}
+.flabel{font-size:11px;color:#94a3b8;margin-bottom:5px;display:block;font-weight:bold;letter-spacing:0.05em;}
+
+.btn-primary{background:#10b981;border:none;border-radius:9px;color:#fff;padding:13px 20px;font-size:15px;font-weight:bold;cursor:pointer;width:100%;}
+.btn-ghost{background:none;border:1.5px solid #2d3148;border-radius:8px;color:#b0bac9;padding:9px 14px;font-size:13px;cursor:pointer;}
+.btn-green{background:#10b981;border:none;border-radius:8px;color:#fff;padding:10px 18px;font-size:14px;font-weight:bold;cursor:pointer;}
+.btn-red{background:none;border:1px solid #7f1d1d;border-radius:6px;color:#f87171;padding:5px 10px;font-size:12px;cursor:pointer;}
+
+.month-strip{display:flex;overflow-x:auto;gap:6px;padding:10px 14px;background:#1a1d27;border-bottom:1px solid #2d3148;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.month-strip::-webkit-scrollbar{display:none;}
+.month-pill{flex-shrink:0;padding:7px 15px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer;border:none;background:#22263a;color:#8892a4;transition:all 0.15s;}
+.month-pill.active{background:#10b981;color:#fff;}
+
+.nav-header{background:#0f1117;border-bottom:1px solid #2d3148;padding:14px 16px 12px;position:sticky;top:0;z-index:50;padding-top:calc(14px + env(safe-area-inset-top));}
+.nav-title{color:#e2e8f0;font-size:17px;font-weight:bold;}
+.nav-sub{color:#94a3b8;font-size:11px;margin-top:2px;}
+
+.tx-quick{background:#1e1a0f;border:1.5px solid #78350f;border-radius:12px;padding:14px;margin-bottom:12px;}
+.tx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.alert{background:#1c1a0a;border:1px solid #78350f;border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;color:#fbbf24;}
+.trow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #2d3148;}
+.trow:last-child{border-bottom:none;}
+
+.ygrid{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.ygrid table{border-collapse:collapse;min-width:600px;width:100%;}
+.ygrid th,.ygrid td{padding:8px 10px;font-size:11px;text-align:right;white-space:nowrap;}
+.ygrid th{background:#22263a;color:#b0bac9;font-weight:bold;font-size:10px;letter-spacing:0.08em;border-bottom:1px solid #2d3148;}
+.ygrid th:first-child,.ygrid td:first-child{text-align:left;position:sticky;left:0;background:#1a1d27;z-index:1;}
+.ygrid tr:nth-child(even) td{background:#1a1d27;}
+.ygrid .total-col{background:#0c1a2e !important;color:#60a5fa;font-weight:bold;}
+
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px;}
+.emoji-btn{font-size:20px;padding:6px;border:1.5px solid transparent;border-radius:8px;background:none;cursor:pointer;text-align:center;transition:all 0.1s;}
+.emoji-btn.sel{border-color:#6ee7b7;background:#0d2918;}
+
+.tip-card{display:flex;gap:12px;padding:13px;border-radius:10px;margin-bottom:10px;}
+
+/* Category drill-down slide */
+.cat-drill{background:#22263a;border-radius:12px;border:1px solid #2d3148;margin-top:8px;overflow:hidden;}
+.cat-drill-header{padding:12px 14px;background:#1a1d27;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2d3148;}
+
+/* Subtract goal button */
+.goal-sub-btn{flex:1;padding:"9px 0";background:#22263a;border:1.5px solid #7f1d1d55;border-radius:8px;color:#f87171;font-size:13px;cursor:pointer;font-family:'Georgia',serif;font-weight:bold;}
+</style>
+</head>
+<body>
+<div id="ibanner">
+  <span>📲</span><span style="flex:1">Add to Home Screen for the best experience</span>
+  <button class="inst" id="ibtn">Install</button>
+  <button class="cls" id="iclose">×</button>
+</div>
+<div id="root"></div>
+
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+<script type="text/babel">
+const {useState, useMemo, useEffect, useRef, useCallback} = React;
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MON3   = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const CUR_YEAR = new Date().getFullYear();
+
+const EMOJI_OPTIONS = ["🏠","🛒","🚗","💡","🍜","🎬","💊","📱","📦","✈️","🐾","👶","🎓","💻","🎮","🏋️","👗","💈","🍺","☕","🎁","🏥","⛽","🚌","🎵","📚","🧹","🌿","💰","🏦","🍕","🛍️","🎪","🤸","🐠","🏡","🚿","🌟"];
+const CAT_COLORS = ["#34d399","#60a5fa","#fbbf24","#a78bfa","#f87171","#22d3ee","#4ade80","#e879f9","#94a3b8","#fb923c","#f472b6","#818cf8"];
+
+const DEF_CATS = [
+  {id:1,name:"Housing / Rent",  emoji:"🏠",color:CAT_COLORS[0]},
+  {id:2,name:"Groceries",       emoji:"🛒",color:CAT_COLORS[1]},
+  {id:3,name:"Transport",       emoji:"🚗",color:CAT_COLORS[2]},
+  {id:4,name:"Utilities",       emoji:"💡",color:CAT_COLORS[3]},
+  {id:5,name:"Dining Out",      emoji:"🍜",color:CAT_COLORS[4]},
+  {id:6,name:"Entertainment",   emoji:"🎬",color:CAT_COLORS[5]},
+  {id:7,name:"Health",          emoji:"💊",color:CAT_COLORS[6]},
+  {id:8,name:"Subscriptions",   emoji:"📱",color:CAT_COLORS[7]},
+  {id:9,name:"Other",           emoji:"📦",color:CAT_COLORS[8]},
+];
+const DEF_BASE_BUDGET = {1:900,2:350,3:200,4:120,5:150,6:80,7:60,8:50,9:0};
+const DEF_GOALS = [
+  {id:1,name:"Emergency Fund",target:6000,emoji:"🛡️",color:CAT_COLORS[0],contributions:{"2026-01":200,"2026-02":200}},
+  {id:2,name:"IRA 2026",      target:7500,emoji:"📈",color:CAT_COLORS[1],contributions:{"2026-01":150,"2026-02":150}},
+];
+const DEF_TXS = [
+  {id:1,date:"2026-02-20",cat:5,desc:"Dinner downtown",  amount:45},
+  {id:2,date:"2026-02-22",cat:2,desc:"Weekly groceries", amount:87},
+  {id:3,date:"2026-02-24",cat:3,desc:"Gas",              amount:52},
+  {id:4,date:"2026-02-25",cat:6,desc:"Cinema tickets",   amount:28},
+  {id:5,date:"2026-02-26",cat:8,desc:"Spotify",          amount:11},
+];
+
+const mkKey = (yr, mo) => `${yr}-${String(mo+1).padStart(2,"0")}`;
+const load = (k,d) => { try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;} };
+const save = (k,v) => { try{localStorage.setItem(k,JSON.stringify(v));}catch{} };
+const fmt$ = n => `$${Number(n).toLocaleString()}`;
+const fmtDec = n => `$${Number(n).toFixed(2)}`;
+
+// ── Pie chart ─────────────────────────────────────────────────────────────────
+function Pie({slices, size=110}){
+  const r=size/2, ir=r*0.76, total=slices.reduce((s,sl)=>s+sl.value,0);
+  if(!total) return <div style={{width:size,height:size,display:"flex",alignItems:"center",justifyContent:"center",color:"#8892a4",fontSize:11}}>No data</div>;
+  let cum=0;
+  const paths = slices.map(sl=>{
+    const pct=sl.value/total, a0=cum*2*Math.PI-Math.PI/2; cum+=pct;
+    const a1=cum*2*Math.PI-Math.PI/2;
+    const x0=r+ir*Math.cos(a0), y0=r+ir*Math.sin(a0);
+    const x1=r+ir*Math.cos(a1), y1=r+ir*Math.sin(a1);
+    return {...sl, d:`M${r} ${r}L${x0} ${y0}A${ir} ${ir} 0 ${pct>.5?1:0} 1 ${x1} ${y1}Z`};
+  });
+  return(
+    <svg width={size} height={size}>
+      <circle cx={r} cy={r} r={ir} fill="#22263a"/>
+      {paths.map((p,i)=><path key={i} d={p.d} fill={p.color} opacity={0.9}/>)}
+      <circle cx={r} cy={r} r={r*0.4} fill="#1a1d27"/>
+    </svg>
+  );
+}
+
+// ── NavHeader ─────────────────────────────────────────────────────────────────
+function NavHeader({title, sub, yearSwitcherProps, right}){
+  return(
+    <div className="nav-header">
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <div>
+          <div className="nav-title">{title}</div>
+          {sub&&<div className="nav-sub">{sub}</div>}
+        </div>
+        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          <div style={{display:"flex",alignItems:"center",gap:4,background:"rgba(255,255,255,0.07)",border:"1px solid #2d3148",borderRadius:8,padding:"5px 8px"}}>
+            <button onClick={yearSwitcherProps.dec} style={{background:"none",border:"none",color:"#b8c4d0",cursor:"pointer",fontSize:18,lineHeight:1,padding:"0 3px"}}>‹</button>
+            <span style={{color:"#e2e8f0",fontSize:14,fontWeight:"bold",minWidth:38,textAlign:"center"}}>{yearSwitcherProps.year}</span>
+            <button onClick={yearSwitcherProps.inc} style={{background:"none",border:"none",color:"#b8c4d0",cursor:"pointer",fontSize:18,lineHeight:1,padding:"0 3px"}}>›</button>
+          </div>
+          {right}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── MonthStrip ────────────────────────────────────────────────────────────────
+function MonthStrip({month, setMonth}){
+  const ref = useRef(null);
+  useEffect(()=>{
+    if(ref.current){
+      const pill = ref.current.children[month];
+      if(pill) pill.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+    }
+  },[month]);
+  return(
+    <div className="month-strip" ref={ref}>
+      {MONTHS.map((m,i)=>(
+        <button key={i} className={`month-pill${i===month?" active":""}`} onClick={()=>setMonth(i)}>{MON3[i]}</button>
+      ))}
+    </div>
+  );
+}
+
+// ── IncomeInput ───────────────────────────────────────────────────────────────
+function IncomeInput({income, onSave}){
+  const [local, setLocal] = useState(String(income));
+  useEffect(()=>setLocal(String(income)),[income]);
+  return(
+    <input
+      inputMode="numeric"
+      value={local}
+      onChange={e=>setLocal(e.target.value)}
+      onBlur={e=>onSave(Math.max(0,parseInt(e.target.value)||0))}
+      style={{background:"none",border:"none",color:"#e2e8f0",fontSize:14,width:65,outline:"none",textAlign:"right"}}
+    />
+  );
+}
+
+// ── BudgetInput ───────────────────────────────────────────────────────────────
+function BudgetInput({cat, value, onSave}){
+  const [local, setLocal] = useState(String(value||""));
+  useEffect(()=>setLocal(String(value||"")),[value]);
+  return(
+    <div style={{display:"flex",alignItems:"center",gap:3,background:"#22263a",border:"1.5px solid #2d3148",borderRadius:7,padding:"4px 8px"}}>
+      <span style={{color:cat.color,fontSize:11}}>$</span>
+      <input
+        inputMode="numeric"
+        value={local}
+        onChange={e=>setLocal(e.target.value)}
+        onBlur={e=>onSave(cat.id, e.target.value)}
+        style={{background:"none",border:"none",color:"#60a5fa",fontSize:14,width:58,outline:"none",textAlign:"right",fontFamily:"Georgia,serif"}}
+      />
+    </div>
+  );
+}
+
+// ── GoalAmountInput — single input with +/- toggle ────────────────────────────
+function GoalAmountInput({onApply, goalColor, totalSaved}){
+  const [v,    setV]    = useState("");
+  const [mode, setMode] = useState("+");
+
+  const apply = () => {
+    const n = parseFloat(v);
+    if(!n || n <= 0) return;
+    onApply(mode==="+" ? n : -Math.min(n, totalSaved));
+    setV("");
+  };
+
+  return(
+    <div style={{display:"flex",gap:6,alignItems:"center"}}>
+      <div style={{display:"flex",borderRadius:8,overflow:"hidden",border:"1.5px solid #2d3148",flexShrink:0}}>
+        {["+","-"].map(m=>(
+          <button key={m} onClick={()=>setMode(m)}
+            style={{padding:"9px 14px",background:mode===m?(m==="+"?"#10b981":"#7f1d1d"):"#22263a",border:"none",color:mode===m?"#fff":m==="+"?"#34d399":"#f87171",fontSize:16,fontWeight:"bold",cursor:"pointer",fontFamily:"Georgia,serif",lineHeight:1}}>
+            {m}
+          </button>
+        ))}
+      </div>
+      <input
+        inputMode="decimal"
+        placeholder="Enter amount"
+        value={v}
+        onChange={e=>setV(e.target.value)}
+        onKeyDown={e=>e.key==="Enter"&&apply()}
+        style={{flex:1,background:"#22263a",border:`1.5px solid ${mode==="+"?goalColor+"55":"#7f1d1d55"}`,borderRadius:8,color:"#e2e8f0",padding:"9px 10px",fontSize:15,fontFamily:"Georgia,serif",outline:"none",minWidth:0}}
+      />
+      <button onClick={apply}
+        style={{padding:"9px 14px",background:mode==="+"?"#10b981":"#7f1d1d",border:"none",borderRadius:8,color:"#fff",fontSize:13,fontWeight:"bold",cursor:"pointer",fontFamily:"Georgia,serif",flexShrink:0}}>
+        {mode==="+" ? "Add" : "Remove"}
+      </button>
+    </div>
+  );
+}
+
+// ── BudgetTab ─────────────────────────────────────────────────────────────────
+function BudgetTab({year, month, setMonth, monthIncome, setMonthIncome, cats, setCats, monthBudget, setBudgetAmt, txByCat, totalBudgeted, totalSpent, savings, savingsRate, alerts, dismissAlert, yearProps, monthTxs}){
+  const [showAddCat, setShowAddCat] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [newCatEmoji, setNewCatEmoji] = useState("📦");
+
+  // Pie is based on ACTUAL spending from transactions (change #4)
+  const pieSlices = cats
+    .filter(c=>(txByCat[c.id]||0)>0)
+    .map(c=>({label:c.name, value:txByCat[c.id], color:c.color}));
+
+  const addCat = () => {
+    if(!newCatName.trim()) return;
+    const color = CAT_COLORS[cats.length % CAT_COLORS.length];
+    setCats(p=>[...p,{id:Date.now(), name:newCatName.trim(), emoji:newCatEmoji, color}]);
+    setNewCatName(""); setNewCatEmoji("📦"); setShowAddCat(false);
+  };
+
+  const deleteCat = (id) => {
+    if(window.confirm("Remove this expense category?")) setCats(p=>p.filter(c=>c.id!==id));
+  };
+
+  const remaining = monthIncome - totalSpent;
+
+  return(
+    <div className="page">
+      <NavHeader
+        title={`${MONTHS[month]} ${year}`}
+        sub="Monthly Budget"
+        yearSwitcherProps={yearProps}
+        right={
+          <div style={{display:"flex",alignItems:"center",gap:4,background:"rgba(255,255,255,0.07)",border:"1px solid #2d3148",borderRadius:8,padding:"5px 8px"}}>
+            <span style={{color:"#6ee7b7",fontSize:11}}>$</span>
+            <IncomeInput income={monthIncome} onSave={setMonthIncome}/>
+            <span style={{color:"#94a3b8",fontSize:10}}>/mo</span>
+          </div>
+        }
+      />
+      <MonthStrip month={month} setMonth={setMonth}/>
+      <div style={{padding:"12px 14px 0"}}>
+
+        {alerts.map(a=>(
+          <div key={a.id} className="alert">
+            <span>⚠️ <b>{a.name}</b>: {fmt$(txByCat[a.id]||0)} of {fmt$(monthBudget[a.id]||0)}</span>
+            <button onClick={()=>dismissAlert(a.id)} style={{background:"none",border:"none",color:"#94a3b8",cursor:"pointer",fontSize:18}}>×</button>
+          </div>
+        ))}
+
+        {/* KPIs — savings = income - spent (change #3) */}
+        <div className="kpi-row">
+          {[
+            {label:"Budgeted", value:fmt$(totalBudgeted), sub:`${Math.round(totalBudgeted/Math.max(1,monthIncome)*100)}% of income`, bg:"#2d1515", val:"#f87171"},
+            {label:"Spent",    value:fmt$(totalSpent),    sub:`of ${fmt$(totalBudgeted)} budget`,                                    bg:"#2a1f08", val:"#fbbf24"},
+            {label:"Remaining",value:fmt$(Math.max(0,remaining)), sub:remaining<0?"Over budget!":savingsRate+"% saved",             bg:remaining<0?"#2d1515":"#0d2918", val:remaining<0?"#f87171":"#34d399"},
+          ].map(k=>(
+            <div key={k.label} className="kpi" style={{background:k.bg}}>
+              <div className="kpi-label" style={{color:k.val}}>{k.label}</div>
+              <div className="kpi-value" style={{color:k.val}}>{k.value}</div>
+              <div className="kpi-sub"   style={{color:k.val}}>{k.sub}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Breakdown — pie from transactions (change #4) */}
+        <div className="card" style={{padding:"12px 14px"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+            <div className="card-title" style={{marginBottom:0}}>Spending Breakdown</div>
+            <span style={{fontSize:10,color:"#94a3b8",fontStyle:"italic"}}>Based on transactions</span>
+          </div>
+          {pieSlices.length>0 ? (
+            <div style={{display:"flex",alignItems:"center",gap:12}}>
+              <Pie slices={pieSlices} size={110}/>
+              <div style={{flex:1,display:"flex",flexDirection:"column",gap:5}}>
+                {pieSlices.map((sl,i)=>(
+                  <div key={i} style={{display:"flex",alignItems:"center",gap:6,fontSize:11}}>
+                    <div style={{width:8,height:8,borderRadius:2,background:sl.color,flexShrink:0}}/>
+                    <span style={{color:"#c4cdd8",flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sl.label}</span>
+                    <span style={{color:"#e2e8f0",fontWeight:"bold"}}>{fmt$(sl.value)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div style={{textAlign:"center",color:"#8892a4",padding:"20px 0",fontSize:13}}>Log transactions to see breakdown</div>
+          )}
+        </div>
+
+        {/* Expense rows */}
+        <div className="card">
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+            <div className="card-title" style={{marginBottom:0}}>Budget Plan</div>
+            <span style={{fontSize:10,color:"#94a3b8",fontStyle:"italic"}}>Tap $ to edit</span>
+          </div>
+          {cats.map((cat,i)=>{
+            const budget=monthBudget[cat.id]||0, spent=txByCat[cat.id]||0, over=spent>budget&&budget>0;
+            const pct=budget>0?Math.min(100,Math.round((spent/budget)*100)):0;
+            return(
+              <div key={cat.id} style={{paddingBottom:13,marginBottom:13,borderBottom:i<cats.length-1?"1px solid #2d3148":"none"}}>
+                <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:6}}>
+                  <span style={{fontSize:20}}>{cat.emoji}</span>
+                  <span style={{flex:1,fontSize:13,color:"#e2e8f0"}}>{cat.name}</span>
+                  {spent>0&&<span style={{fontSize:11,color:over?"#f87171":"#fbbf24",fontWeight:"bold"}}>{over?"⚠️ ":""}{fmt$(spent)}</span>}
+                  <BudgetInput cat={cat} value={budget} onSave={setBudgetAmt}/>
+                  <button onClick={()=>deleteCat(cat.id)} style={{background:"none",border:"none",color:"#94a3b8",cursor:"pointer",fontSize:16,padding:"0 2px"}}>×</button>
+                </div>
+                {budget>0&&(
+                  <div className="prog-wrap">
+                    <div className="prog-bar" style={{width:`${pct}%`,background:over?"#ef4444":pct>80?"#f59e0b":"#22c55e"}}/>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {showAddCat ? (
+            <div style={{paddingTop:12,borderTop:"1px solid #2d3148"}}>
+              <div className="card-title" style={{marginBottom:10}}>New Expense Category</div>
+              <div style={{marginBottom:10}}>
+                <label className="flabel">Name</label>
+                <input className="finput" placeholder="e.g. Pet Care" value={newCatName} onChange={e=>setNewCatName(e.target.value)} autoFocus/>
+              </div>
+              <div style={{marginBottom:10}}>
+                <label className="flabel">Emoji</label>
+                <div className="emoji-grid">
+                  {EMOJI_OPTIONS.map(em=>(
+                    <button key={em} className={`emoji-btn${newCatEmoji===em?" sel":""}`} onClick={()=>setNewCatEmoji(em)}>{em}</button>
+                  ))}
+                </div>
+              </div>
+              <div style={{display:"flex",gap:8}}>
+                <button className="btn-green" onClick={addCat} style={{flex:1}}>Add Category</button>
+                <button className="btn-ghost" onClick={()=>{setShowAddCat(false);setNewCatName("");setNewCatEmoji("📦");}}>Cancel</button>
+              </div>
+            </div>
+          ) : (
+            <button onClick={()=>setShowAddCat(true)} style={{width:"100%",marginTop:10,padding:"10px",background:"#22263a",border:"1.5px dashed #3d4a5c",borderRadius:8,color:"#94a3b8",cursor:"pointer",fontSize:13}}>
+              + Add Expense Category
+            </button>
+          )}
+
+          <div style={{display:"flex",justifyContent:"space-between",padding:"12px 0 0",borderTop:"2px solid #2d3148",marginTop:12}}>
+            <div>
+              <div style={{fontWeight:"bold",color:"#e2e8f0",fontSize:13}}>Remaining This Month</div>
+              <div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>Income − Spent</div>
+            </div>
+            <span style={{fontWeight:"bold",color:remaining>=0?"#34d399":"#f87171",fontSize:20}}>{fmt$(remaining)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── TransactionsTab ───────────────────────────────────────────────────────────
+function TransactionsTab({year, month, setMonth, cats, monthBudget, monthTxs, txByCat, totalSpent, setTxs, yearProps}){
+  const [qaOpen,    setQaOpen]   = useState(false);
+  const [qaCat,     setQaCat]    = useState(()=>cats[0]?.id||1);
+  const [qaDate,    setQaDate]   = useState(`${year}-${String(month+1).padStart(2,"0")}-01`);
+  const [qaAmt,     setQaAmt]    = useState("");
+  const [qaDesc,    setQaDesc]   = useState("");
+  const [drillCat,  setDrillCat] = useState(null); // cat id for drill-down
+
+  useEffect(()=>{
+    setQaDate(`${year}-${String(month+1).padStart(2,"0")}-01`);
+  },[year,month]);
+
+  const submit = () => {
+    const n = parseFloat(qaAmt);
+    if(!n||n<=0) return;
+    setTxs(p=>[...p,{id:Date.now(),date:qaDate,cat:qaCat,desc:qaDesc||cats.find(c=>c.id===qaCat)?.name||"",amount:n}]);
+    setQaAmt(""); setQaDesc(""); setQaOpen(false);
+  };
+
+  // Transactions for drilldown category
+  const drillTxs = drillCat ? [...monthTxs].filter(t=>t.cat===drillCat).sort((a,b)=>b.date.localeCompare(a.date)) : [];
+  const drillCatObj = cats.find(c=>c.id===drillCat);
+
+  return(
+    <div className="page">
+      <NavHeader title="Transactions" sub={`${MONTHS[month]} ${year}`} yearSwitcherProps={yearProps}/>
+      <MonthStrip month={month} setMonth={setMonth}/>
+      <div style={{padding:"12px 14px 0"}}>
+
+        <button onClick={()=>setQaOpen(v=>!v)} className={qaOpen?"btn-ghost":"btn-primary"} style={{marginBottom:12,width:"100%"}}>
+          {qaOpen?"✕  Cancel":"＋  Log a Transaction"}
+        </button>
+
+        {qaOpen&&(
+          <div className="tx-quick">
+            <div style={{fontSize:12,fontWeight:"bold",color:"#fbbf24",marginBottom:12}}>✏️ New Transaction</div>
+            <div style={{marginBottom:10}}>
+              <label className="flabel">Category</label>
+              <select className="finput" value={qaCat} onChange={e=>setQaCat(parseInt(e.target.value))}>
+                {cats.map(c=><option key={c.id} value={c.id}>{c.emoji} {c.name}</option>)}
+              </select>
+            </div>
+            <div className="tx-grid">
+              <div>
+                <label className="flabel">Date</label>
+                <input type="date" className="finput" value={qaDate} onChange={e=>setQaDate(e.target.value)}/>
+              </div>
+              <div>
+                <label className="flabel">Amount ($)</label>
+                <input inputMode="decimal" className="finput" placeholder="0.00" value={qaAmt} onChange={e=>setQaAmt(e.target.value)}/>
+              </div>
+            </div>
+            <div style={{marginTop:10,marginBottom:12}}>
+              <label className="flabel">Description (optional)</label>
+              <input className="finput" placeholder="What was this for?" value={qaDesc} onChange={e=>setQaDesc(e.target.value)}/>
+            </div>
+            <button className="btn-green" style={{width:"100%"}} onClick={submit}>Add Transaction</button>
+          </div>
+        )}
+
+        {/* Category cards — tap to drill down (change #2) */}
+        {Object.keys(txByCat).length>0&&(
+          <div className="card">
+            <div className="card-title">This Month by Category — tap to view</div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8}}>
+              {cats.filter(c=>txByCat[c.id]).map(c=>{
+                const sp=txByCat[c.id], bu=monthBudget[c.id]||0, pct=bu?Math.round((sp/bu)*100):null;
+                const isOpen = drillCat===c.id;
+                return(
+                  <div key={c.id}
+                    onClick={()=>setDrillCat(isOpen?null:c.id)}
+                    style={{background:isOpen?c.color+"33":pct>100?"#2d1515":pct>80?"#2a1f08":"#0d2918",borderRadius:10,padding:"10px",textAlign:"center",cursor:"pointer",border:isOpen?`1.5px solid ${c.color}`:"1.5px solid transparent",transition:"all 0.15s"}}>
+                    <div style={{fontSize:20}}>{c.emoji}</div>
+                    <div style={{fontSize:10,color:"#b0bac9",margin:"2px 0",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.name}</div>
+                    <div style={{color:pct>100?"#f87171":pct>80?"#fbbf24":"#34d399",fontWeight:"bold",fontSize:14}}>{fmt$(sp)}</div>
+                    {pct!==null&&<div style={{fontSize:9,color:"#94a3b8"}}>{pct}% of budget</div>}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Drill-down panel (change #2) */}
+            {drillCat&&drillCatObj&&(
+              <div className="cat-drill" style={{marginTop:12}}>
+                <div className="cat-drill-header">
+                  <div style={{display:"flex",alignItems:"center",gap:8}}>
+                    <span style={{fontSize:20}}>{drillCatObj.emoji}</span>
+                    <div>
+                      <div style={{fontSize:13,fontWeight:"bold",color:"#e2e8f0"}}>{drillCatObj.name}</div>
+                      <div style={{fontSize:11,color:"#94a3b8"}}>{drillTxs.length} transaction{drillTxs.length!==1?"s":""} · {fmt$(txByCat[drillCat]||0)} total</div>
+                    </div>
+                  </div>
+                  <button onClick={()=>setDrillCat(null)} style={{background:"none",border:"none",color:"#94a3b8",cursor:"pointer",fontSize:20,lineHeight:1}}>×</button>
+                </div>
+                <div style={{padding:"0 14px"}}>
+                  {drillTxs.length===0
+                    ?<div style={{textAlign:"center",color:"#94a3b8",padding:"20px 0",fontSize:13}}>No transactions</div>
+                    :drillTxs.map(tx=>(
+                      <div key={tx.id} className="trow">
+                        <div style={{flex:1}}>
+                          <div style={{fontSize:13,color:"#e2e8f0"}}>{tx.desc}</div>
+                          <div style={{fontSize:11,color:"#94a3b8"}}>{tx.date}</div>
+                        </div>
+                        <span style={{color:"#f87171",fontWeight:"bold",fontSize:14}}>-{fmt$(tx.amount)}</span>
+                        <button className="btn-red" onClick={()=>setTxs(p=>p.filter(t=>t.id!==tx.id))}>×</button>
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* All transactions list */}
+        <div className="card">
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+            <div className="card-title" style={{marginBottom:0}}>All Transactions</div>
+            <div style={{fontSize:12,color:"#94a3b8"}}>{monthTxs.length} entries</div>
+          </div>
+          {monthTxs.length===0
+            ?<div style={{textAlign:"center",color:"#94a3b8",padding:"30px 0",fontSize:13}}>No transactions for {MONTHS[month]} yet.</div>
+            :[...monthTxs].sort((a,b)=>b.date.localeCompare(a.date)).map(tx=>{
+              const cat=cats.find(c=>c.id===tx.cat);
+              return(
+                <div key={tx.id} className="trow">
+                  <span style={{fontSize:20}}>{cat?.emoji||"📦"}</span>
+                  <div style={{flex:1}}>
+                    <div style={{fontSize:13,color:"#e2e8f0"}}>{tx.desc}</div>
+                    <div style={{fontSize:11,color:"#94a3b8"}}>{tx.date.slice(5)} · {cat?.name}</div>
+                  </div>
+                  <span style={{color:"#f87171",fontWeight:"bold",fontSize:14}}>-{fmt$(tx.amount)}</span>
+                  <button className="btn-red" onClick={()=>setTxs(p=>p.filter(t=>t.id!==tx.id))}>×</button>
+                </div>
+              );
+            })
+          }
+          {monthTxs.length>0&&(
+            <div style={{display:"flex",justifyContent:"space-between",paddingTop:10,borderTop:"1px solid #2d3148",fontSize:13}}>
+              <span style={{color:"#94a3b8"}}>Month total</span>
+              <span style={{color:"#f87171",fontWeight:"bold"}}>-{fmt$(totalSpent)}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── GoalsTab ──────────────────────────────────────────────────────────────────
+function GoalsTab({year, month, goals, setGoals, savings, mk, yearProps}){
+  const [ngName,          setNgName]         = useState("");
+  const [ngTgt,           setNgTgt]          = useState("");
+  const [ngEmoji,         setNgEmoji]        = useState("🎯");
+  const [showEmojiPicker, setShowEmojiPicker]= useState(false);
+
+  const goalSaved = g => Object.entries(g.contributions||{}).filter(([k])=>k<=mk).reduce((s,[,v])=>s+v,0);
+
+  // Allocate to goal — positive adds, negative subtracts from total across months
+  const allocGoal = (gid, amt) => setGoals(p=>p.map(g=>{
+    if(g.id!==gid) return g;
+    if(amt >= 0){
+      // Add to current month
+      return {...g, contributions:{...g.contributions,[mk]:(g.contributions[mk]||0)+amt}};
+    } else {
+      // Subtract by reducing contributions newest-first until amt is covered
+      let toRemove = -amt;
+      const entries = Object.entries(g.contributions||{}).sort((a,b)=>b[0].localeCompare(a[0]));
+      const newContribs = {...g.contributions};
+      for(const [k, v] of entries){
+        if(toRemove <= 0) break;
+        const remove = Math.min(v, toRemove);
+        newContribs[k] = v - remove;
+        if(newContribs[k] <= 0) delete newContribs[k];
+        toRemove -= remove;
+      }
+      return {...g, contributions:newContribs};
+    }
+  }));
+
+  const addGoal = () => {
+    if(!ngName.trim()||!ngTgt) return;
+    const color = CAT_COLORS[goals.length % CAT_COLORS.length];
+    setGoals(p=>[...p,{id:Date.now(),name:ngName.trim(),target:parseFloat(ngTgt),emoji:ngEmoji,color,contributions:{}}]);
+    setNgName(""); setNgTgt(""); setNgEmoji("🎯");
+  };
+
+  const deleteGoal = (id) => {
+    if(window.confirm("Delete this goal? This cannot be undone.")) setGoals(p=>p.filter(g=>g.id!==id));
+  };
+
+  return(
+    <div className="page">
+      <NavHeader title="Savings Goals" sub={`Progress as of ${MONTHS[month]} ${year}`} yearSwitcherProps={yearProps}/>
+      <div style={{padding:"12px 14px 0"}}>
+        {goals.map(g=>{
+          const saved=goalSaved(g), pct=Math.min(100,Math.round((saved/g.target)*100));
+          const remaining=Math.max(0,g.target-saved);
+          const mos=savings>0?Math.ceil(remaining/savings):"∞";
+          const thisMonth=g.contributions[mk]||0;
+          return(
+            <div key={g.id} className="card" style={{borderTop:`3px solid ${g.color}`}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}}>
+                <div style={{display:"flex",alignItems:"center",gap:10}}>
+                  <span style={{fontSize:26}}>{g.emoji}</span>
+                  <div>
+                    <div style={{fontSize:15,fontWeight:"bold",color:"#e2e8f0"}}>{g.name}</div>
+                    <div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>{fmt$(remaining)} left · {typeof mos==="number"?`~${mos}mo`:"—"}</div>
+                    {thisMonth>0&&<div style={{fontSize:11,color:g.color,marginTop:2}}>+{fmt$(thisMonth)} added in {MONTHS[month]}</div>}
+                  </div>
+                </div>
+                <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:6}}>
+                  <div style={{color:g.color,fontSize:22,fontWeight:"bold"}}>{pct}%</div>
+                  <div style={{fontSize:11,color:"#94a3b8"}}>{fmt$(saved)} / {fmt$(g.target)}</div>
+                  <button onClick={()=>deleteGoal(g.id)} style={{background:"none",border:"1px solid #7f1d1d",borderRadius:6,color:"#f87171",padding:"3px 8px",fontSize:11,cursor:"pointer"}}>Delete</button>
+                </div>
+              </div>
+              <div className="prog-wrap" style={{height:8,marginBottom:14}}>
+                <div className="prog-bar" style={{width:`${pct}%`,background:g.color}}/>
+              </div>
+
+              {/* Add / Subtract — single input with +/- toggle */}
+              <GoalAmountInput
+                onApply={n=>allocGoal(g.id,n)}
+                goalColor={g.color}
+                totalSaved={saved}
+              />
+            </div>
+          );
+        })}
+
+        <div className="card" style={{border:"1.5px dashed #2d3148"}}>
+          <div className="card-title">+ Add New Goal</div>
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            <div>
+              <label className="flabel">Goal Name</label>
+              <input className="finput" placeholder="e.g. Vacation Fund" value={ngName} onChange={e=>setNgName(e.target.value)}/>
+            </div>
+            <div>
+              <label className="flabel">Target Amount ($)</label>
+              <input inputMode="decimal" className="finput" placeholder="5000" value={ngTgt} onChange={e=>setNgTgt(e.target.value)}/>
+            </div>
+            <div>
+              <label className="flabel">Emoji</label>
+              <button onClick={()=>setShowEmojiPicker(v=>!v)} style={{fontSize:24,background:"#22263a",border:"1.5px solid #2d3148",borderRadius:8,padding:"8px 14px",cursor:"pointer"}}>
+                {ngEmoji}
+              </button>
+              {showEmojiPicker&&(
+                <div className="emoji-grid" style={{marginTop:8}}>
+                  {EMOJI_OPTIONS.map(em=>(
+                    <button key={em} className={`emoji-btn${ngEmoji===em?" sel":""}`} onClick={()=>{setNgEmoji(em);setShowEmojiPicker(false);}}>{em}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button className="btn-green" onClick={addGoal}>Add Goal</button>
+          </div>
+        </div>
+
+        {savings>0&&(
+          <div style={{padding:"12px 14px",background:"#0d2918",border:"1px solid #166534",borderRadius:10,fontSize:13,color:"#34d399",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <span>💡 Available to allocate</span>
+            <strong>{fmt$(savings)}/mo</strong>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── YearlyTab ─────────────────────────────────────────────────────────────────
+function YearlyTab({year, month, setMonth, cats, budgets, txs, incomes, goals, yearProps}){
+  const monthData = useMemo(()=>MONTHS.map((_,mi)=>{
+    const key=mkKey(year,mi);
+    const inc = incomes[key]||incomes["default"]||3000;
+    const bud=budgets[key]||(()=>{
+      const keys=Object.keys(budgets).sort(),prev=keys.filter(k=>k<key).pop();
+      return prev?{...budgets[prev]}:{...DEF_BASE_BUDGET};
+    })();
+    const spent=txs.filter(t=>t.date.startsWith(key)).reduce((s,t)=>s+t.amount,0);
+    const budgeted=cats.reduce((s,c)=>s+(bud[c.id]||0),0);
+    // savings = income - actual spent (change #3 for yearly too)
+    const sav=Math.max(0,inc-spent);
+    const rate=inc>0?Math.round((sav/inc)*100):0;
+    const catSpend={};
+    cats.forEach(c=>{catSpend[c.id]=txs.filter(t=>t.date.startsWith(key)&&t.cat===c.id).reduce((s,t)=>s+t.amount,0);});
+    return {key,budgeted,spent,savings:sav,rate,catSpend,income:inc};
+  }),[budgets,txs,cats,incomes,year]);
+
+  const goalSaved = g=>Object.entries(g.contributions||{}).reduce((s,[,v])=>s+v,0);
+  const totIncome=monthData.reduce((s,m)=>s+m.income,0);
+  const totSpent=monthData.reduce((s,m)=>s+m.spent,0);
+  const totSav=monthData.reduce((s,m)=>s+m.savings,0);
+
+  return(
+    <div className="page">
+      <NavHeader title={`${year} Overview`} sub="All 12 months at a glance" yearSwitcherProps={yearProps}/>
+      <div style={{padding:"12px 14px 0"}}>
+        {/* KPIs — Total Budgeted replaced with Total Spent (change #6) */}
+        <div className="kpi-row">
+          {[
+            {label:"Total Income", value:fmt$(totIncome), bg:"#0c1a2e",val:"#60a5fa"},
+            {label:"Total Spent",  value:fmt$(totSpent),  bg:"#2a1f08",val:"#fbbf24"},
+            {label:"Total Saved",  value:fmt$(totSav),    bg:"#0d2918",val:"#34d399"},
+          ].map(k=>(
+            <div key={k.label} className="kpi" style={{background:k.bg}}>
+              <div className="kpi-label" style={{color:k.val,fontSize:8}}>{k.label}</div>
+              <div className="kpi-value" style={{color:k.val,fontSize:15}}>{k.value}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="card">
+          <div className="card-title">Monthly Savings (Income − Spent)</div>
+          <div style={{display:"flex",gap:4,alignItems:"flex-end",height:80}}>
+            {monthData.map((m,i)=>{
+              const maxSav=Math.max(...monthData.map(x=>x.savings),1);
+              const h=Math.max(4,Math.round((m.savings/maxSav)*70));
+              const sel=i===month;
+              return(
+                <div key={i} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",cursor:"pointer"}} onClick={()=>setMonth(i)}>
+                  <div style={{width:"80%",height:h,background:sel?"#6ee7b7":"#10b981",opacity:sel?1:0.5,borderRadius:"3px 3px 0 0"}}/>
+                  <div style={{fontSize:8,color:sel?"#6ee7b7":"#4b5563",marginTop:3,fontWeight:sel?"bold":"normal"}}>{MON3[i]}</div>
+                  <div style={{fontSize:9,color:sel?"#34d399":"#6b7280"}}>{fmt$(m.savings)}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-title">Savings Rate by Month</div>
+          {monthData.map((m,i)=>(
+            <div key={i} style={{display:"flex",alignItems:"center",gap:10,marginBottom:6}}>
+              <div style={{width:28,fontSize:11,color:"#94a3b8",textAlign:"right",flexShrink:0}}>{MON3[i]}</div>
+              <div style={{flex:1}}><div className="prog-wrap"><div className="prog-bar" style={{width:`${m.rate}%`,background:m.rate>=20?"#10b981":m.rate>=10?"#f59e0b":"#ef4444"}}/></div></div>
+              <div style={{width:32,fontSize:11,color:m.rate>=20?"#34d399":m.rate>=10?"#fbbf24":"#f87171",fontWeight:"bold",textAlign:"right",flexShrink:0}}>{m.rate}%</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="card">
+          <div className="card-title">Spending by Category (Actual)</div>
+          <div className="ygrid">
+            <table>
+              <thead><tr>
+                <th>Category</th>
+                {MON3.map(m=><th key={m}>{m}</th>)}
+                <th style={{background:"#1e3a5f"}}>Total</th>
+              </tr></thead>
+              <tbody>
+                {cats.map(cat=>{
+                  const yt=monthData.reduce((s,m)=>s+(m.catSpend[cat.id]||0),0);
+                  return(
+                    <tr key={cat.id}>
+                      <td>{cat.emoji} {cat.name.length>10?cat.name.slice(0,10)+"…":cat.name}</td>
+                      {monthData.map((m,i)=>(
+                        <td key={i} style={{color:(m.catSpend[cat.id]||0)>0?"#e2e8f0":"#374151"}}>
+                          {(m.catSpend[cat.id]||0)>0?fmt$(m.catSpend[cat.id]):"—"}
+                        </td>
+                      ))}
+                      <td className="total-col">{fmt$(yt)}</td>
+                    </tr>
+                  );
+                })}
+                <tr style={{fontWeight:"bold"}}>
+                  <td style={{color:"#e2e8f0"}}>TOTAL SPENT</td>
+                  {monthData.map((m,i)=><td key={i} style={{color:"#fbbf24",fontWeight:"bold"}}>{m.spent>0?fmt$(m.spent):"—"}</td>)}
+                  <td className="total-col">{fmt$(totSpent)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-title">Goals Progress</div>
+          {goals.map(g=>{
+            const saved=goalSaved(g), pct=Math.min(100,Math.round((saved/g.target)*100));
+            return(
+              <div key={g.id} style={{marginBottom:14}}>
+                <div style={{display:"flex",justifyContent:"space-between",fontSize:13,marginBottom:6}}>
+                  <span style={{fontWeight:"bold"}}>{g.emoji} {g.name}</span>
+                  <span style={{color:g.color,fontWeight:"bold"}}>{pct}% · {fmt$(saved)} / {fmt$(g.target)}</span>
+                </div>
+                <div className="prog-wrap" style={{height:8}}>
+                  <div className="prog-bar" style={{width:`${pct}%`,background:g.color}}/>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── AdvisorTab ────────────────────────────────────────────────────────────────
+function AdvisorTab({month, year, monthIncome, totalBudgeted, totalSpent, savings, savingsRate, cats, monthBudget, txByCat, goals, monthTxs, allTxs, incomes, setCats, setBudgets, setGoals, setTxs, setIncomes, yearProps}){
+
+  const goalSaved = g => Object.entries(g.contributions||{}).reduce((s,[,v])=>s+v,0);
+  const mk = mkKey(year, month);
+
+  // ── Build rich personal advice from real data ──────────────────────────────
+  const advice = useMemo(()=>{
+    const tips = [];
+    const remaining = monthIncome - totalSpent;
+    const spendRate = monthIncome>0 ? Math.round((totalSpent/monthIncome)*100) : 0;
+
+    // ── TIP 1: Savings health ──────────────────────────────────────────────
+    if(totalSpent===0){
+      tips.push({icon:"📋",color:"#60a5fa",bg:"#0c1a2e",
+        title:"Start Logging",
+        text:`No transactions logged for ${MONTHS[month]} yet. Add your spending to get personalized insights. Your budget plan is set at ${fmt$(totalBudgeted)}/mo.`});
+    } else if(savingsRate>=30){
+      tips.push({icon:"🏆",color:"#34d399",bg:"#0d2918",
+        title:"Crushing It",
+        text:`You've spent ${fmt$(totalSpent)} of ${fmt$(monthIncome)} income — keeping ${fmt$(remaining)} (${savingsRate}% unspent). That's well above the 20% savings benchmark. Consider moving the extra ${fmt$(Math.max(0,remaining-totalBudgeted))} into your investment accounts.`});
+    } else if(savingsRate>=20){
+      tips.push({icon:"✅",color:"#34d399",bg:"#0d2918",
+        title:"On Track",
+        text:`Spent ${fmt$(totalSpent)} this month, leaving ${fmt$(remaining)} (${savingsRate}%). You're hitting the 20% savings target. Stay consistent — ${fmt$(remaining*12)}/year adds up fast.`});
+    } else if(savingsRate>=10){
+      tips.push({icon:"📈",color:"#fbbf24",bg:"#2a1f08",
+        title:"Getting There",
+        text:`You've spent ${fmt$(totalSpent)} of ${fmt$(monthIncome)}, leaving ${fmt$(remaining)} (${savingsRate}%). To reach 20% savings, you'd need to cut ${fmt$(Math.round(monthIncome*0.2-remaining))}/mo. Small wins add up — try trimming 2–3 categories by $20–30 each.`});
+    } else {
+      tips.push({icon:"🚨",color:"#f87171",bg:"#2d1515",
+        title:"Overspending Alert",
+        text:`Spent ${fmt$(totalSpent)} of ${fmt$(monthIncome)} (${spendRate}% of income), leaving only ${fmt$(remaining)}. To build wealth, target spending under 80% of income. You need to cut ${fmt$(Math.round(totalSpent-monthIncome*0.8))}/mo from your budget.`});
+    }
+
+    // ── TIP 2: Top spending category insight ──────────────────────────────
+    const topSpentCat = cats
+      .map(c=>({...c, spent:txByCat[c.id]||0}))
+      .filter(c=>c.spent>0)
+      .sort((a,b)=>b.spent-a.spent)[0];
+
+    if(topSpentCat){
+      const budget = monthBudget[topSpentCat.id]||0;
+      const over = budget>0 && topSpentCat.spent>budget;
+      const pct = monthIncome>0 ? Math.round((topSpentCat.spent/monthIncome)*100) : 0;
+      if(over){
+        tips.push({icon:topSpentCat.emoji,color:"#f87171",bg:"#2d1515",
+          title:`${topSpentCat.name} Over Budget`,
+          text:`You've spent ${fmt$(topSpentCat.spent)} on ${topSpentCat.name} this month — ${fmt$(topSpentCat.spent-budget)} over your ${fmt$(budget)} budget (${pct}% of income). This is your biggest spending area. Even cutting it 15% saves ${fmt$(Math.round(topSpentCat.spent*0.15))}/mo = ${fmt$(Math.round(topSpentCat.spent*0.15*12))}/year.`});
+      } else {
+        tips.push({icon:topSpentCat.emoji,color:"#fbbf24",bg:"#2a1f08",
+          title:`Top Spend: ${topSpentCat.name}`,
+          text:`${topSpentCat.name} is your biggest expense at ${fmt$(topSpentCat.spent)} this month (${pct}% of income). ${budget>0?`You have ${fmt$(budget-topSpentCat.spent)} left in this budget.`:"Consider setting a budget for this category."}`});
+      }
+    }
+
+    // ── TIP 3: IRA / retirement ───────────────────────────────────────────
+    const ira = goals.find(g=>g.name.toLowerCase().includes("ira"));
+    const iraLimit = 7000;
+    if(ira){
+      const saved=goalSaved(ira), remaining=Math.max(0,ira.target-saved);
+      const monthsLeft = Math.max(1, 12-month);
+      const neededPerMonth = Math.round(remaining/monthsLeft);
+      if(remaining<=0){
+        tips.push({icon:"🎉",color:"#34d399",bg:"#0d2918",
+          title:"IRA Maxed Out!",
+          text:`Your ${ira.name} is fully funded at ${fmt$(saved)}! Any extra savings should go into a taxable brokerage account (VTI, SPY, or QQQ are popular index funds). Great work.`});
+      } else {
+        tips.push({icon:"📈",color:"#60a5fa",bg:"#0c1a2e",
+          title:"IRA Progress",
+          text:`${ira.name}: ${fmt$(saved)} saved of ${fmt$(ira.target)} goal. With ${monthsLeft} month${monthsLeft!==1?"s":""} left in ${year}, you need ${fmt$(neededPerMonth)}/mo to hit your target. ${neededPerMonth>savings?"This exceeds your current savings — consider adjusting your goal or budget.":"Your current savings can cover this."}`});
+      }
+    } else {
+      tips.push({icon:"💡",color:"#60a5fa",bg:"#0c1a2e",
+        title:"Open an IRA",
+        text:`No IRA goal found. The ${year} Roth/Traditional IRA limit is $7,000. Even contributing ${fmt$(Math.round(iraLimit/12))}/mo gets you there by year-end. Add an IRA goal in the Goals tab — it's the best tax-advantaged way to invest.`});
+    }
+
+    // ── TIP 4: Emergency fund ─────────────────────────────────────────────
+    const ef = goals.find(g=>g.name.toLowerCase().includes("emergency"));
+    const efTarget3mo = totalBudgeted*3;
+    const efTarget6mo = totalBudgeted*6;
+    if(ef){
+      const saved=goalSaved(ef);
+      const mosCovered = totalBudgeted>0 ? (saved/totalBudgeted).toFixed(1) : "?";
+      const statusColor = saved>=efTarget6mo?"#34d399":saved>=efTarget3mo?"#fbbf24":"#f87171";
+      const statusText = saved>=efTarget6mo?"Fully funded (6+ months)":saved>=efTarget3mo?"Partially funded (3–6 months)":"Under-funded (under 3 months)";
+      tips.push({icon:"🛡️",color:statusColor,bg:"#1e1030",
+        title:"Emergency Fund",
+        text:`${ef.name}: ${fmt$(saved)} saved — covers ~${mosCovered} months of expenses. Status: ${statusText}. Target: ${fmt$(efTarget3mo)}–${fmt$(efTarget6mo)}. Keep this in a high-yield savings account (HYSA), not invested.`});
+    } else {
+      tips.push({icon:"🛡️",color:"#a78bfa",bg:"#1e1030",
+        title:"Build Your Safety Net",
+        text:`No emergency fund goal set. Financial experts recommend 3–6 months of expenses saved (${fmt$(efTarget3mo)}–${fmt$(efTarget6mo)} based on your budget). Add it in Goals and automate a monthly transfer — it's your financial foundation.`});
+    }
+
+    // ── TIP 5: Specific budget category opportunity ───────────────────────
+    const underutilized = cats
+      .filter(c=>(monthBudget[c.id]||0)>0 && (txByCat[c.id]||0)<(monthBudget[c.id]||0)*0.5 && (txByCat[c.id]||0)>0)
+      .sort((a,b)=>(monthBudget[b.id]||0)-(monthBudget[a.id]||0))[0];
+
+    const overBudget = cats
+      .filter(c=>(monthBudget[c.id]||0)>0 && (txByCat[c.id]||0)>(monthBudget[c.id]||0))
+      .sort((a,b)=>(txByCat[b.id]-monthBudget[b.id])-(txByCat[a.id]-monthBudget[a.id]))[0];
+
+    if(overBudget){
+      const excess = (txByCat[overBudget.id]||0) - (monthBudget[overBudget.id]||0);
+      tips.push({icon:"⚠️",color:"#f87171",bg:"#2d1515",
+        title:`${overBudget.name} Over by ${fmt$(excess)}`,
+        text:`You've exceeded your ${overBudget.name} budget by ${fmt$(excess)} this month. To realign, either increase the budget for next month or avoid further spending here. Consistently overspending a category means the budget needs updating.`});
+    } else if(underutilized){
+      const unused = (monthBudget[underutilized.id]||0) - (txByCat[underutilized.id]||0);
+      tips.push({icon:"💸",color:"#a78bfa",bg:"#1e1030",
+        title:`${underutilized.name} Has ${fmt$(unused)} Unused`,
+        text:`You budgeted ${fmt$(monthBudget[underutilized.id]||0)} for ${underutilized.name} but only spent ${fmt$(txByCat[underutilized.id]||0)} so far. If this is intentional, consider redirecting ${fmt$(unused)} to a savings goal or investment this month.`});
+    }
+
+    return tips.filter(Boolean);
+  },[savingsRate,monthIncome,savings,goals,cats,monthBudget,txByCat,totalBudgeted,totalSpent,month,year,monthTxs]);
+
+  return(
+    <div className="page">
+      <NavHeader title="Advisor" sub={`${MONTHS[month]} ${year} snapshot`} yearSwitcherProps={yearProps}/>
+      <div style={{padding:"12px 14px 0"}}>
+
+        {/* Live snapshot */}
+        <div className="card">
+          <div className="card-title">Your {MONTHS[month]} Snapshot</div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:14}}>
+            {[
+              {label:"Income",   val:fmt$(monthIncome),   note:"this month",      col:"#60a5fa",bg:"#0c1a2e"},
+              {label:"Spent",    val:fmt$(totalSpent),    note:`${100-savingsRate}% of income`, col:"#fbbf24",bg:"#2a1f08"},
+              {label:"Remaining",val:fmt$(Math.max(0,monthIncome-totalSpent)), note:`${savingsRate}% saved`, col:savingsRate>=20?"#34d399":"#f87171",bg:savingsRate>=20?"#0d2918":"#2d1515"},
+            ].map(s=>(
+              <div key={s.label} style={{background:s.bg,borderRadius:10,padding:"11px 8px",textAlign:"center",border:`1px solid ${s.col}22`}}>
+                <div style={{fontSize:9,color:s.col,letterSpacing:"0.1em",textTransform:"uppercase",marginBottom:3}}>{s.label}</div>
+                <div style={{fontSize:16,fontWeight:"bold",color:"#e2e8f0"}}>{s.val}</div>
+                <div style={{fontSize:10,color:"#94a3b8"}}>{s.note}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Spending progress bar */}
+          <div style={{marginBottom:8}}>
+            <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#94a3b8",marginBottom:4}}>
+              <span>Spent {fmt$(totalSpent)} of {fmt$(monthIncome)}</span>
+              <span style={{color:savingsRate>=20?"#34d399":"#fbbf24"}}>{100-savingsRate}% used</span>
+            </div>
+            <div style={{height:8,background:"#22263a",borderRadius:4,overflow:"hidden"}}>
+              <div style={{height:"100%",width:`${Math.min(100,(totalSpent/Math.max(1,monthIncome))*100)}%`,background:savingsRate<10?"#ef4444":savingsRate<20?"#f59e0b":"#10b981",borderRadius:4,transition:"width 0.4s"}}/>
+            </div>
+          </div>
+
+          {/* Goals total */}
+          <div style={{fontSize:12,color:"#94a3b8",textAlign:"center",paddingTop:8,borderTop:"1px solid #2d3148"}}>
+            {goals.length} active goal{goals.length!==1?"s":""} · {fmt$(goals.reduce((s,g)=>s+Math.max(0,g.target-goalSaved(g)),0))} remaining to fund
+          </div>
+        </div>
+
+        {/* Personalized tips */}
+        <div style={{marginBottom:12}}>
+          <div style={{fontSize:10,fontWeight:"bold",letterSpacing:"0.15em",textTransform:"uppercase",color:"#94a3b8",marginBottom:10}}>Personalized Tips</div>
+          {advice.map((item,i)=>(
+            <div key={i} className="tip-card" style={{background:item.bg,border:`1px solid ${item.color}30`,marginBottom:10}}>
+              <span style={{fontSize:22,flexShrink:0,marginTop:1}}>{item.icon}</span>
+              <div>
+                <div style={{fontSize:12,fontWeight:"bold",color:item.color,marginBottom:4,letterSpacing:"0.03em"}}>{item.title}</div>
+                <div style={{color:"#e2e8f0",fontSize:13,lineHeight:1.75}}>{item.text}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Rules of thumb */}
+        <div className="card">
+          <div className="card-title">Rules of Thumb</div>
+          {[
+            {icon:"📊",label:"50/30/20 Rule",text:"50% needs, 30% wants, 20% savings + investing"},
+            {icon:"🏦",label:"Emergency Fund",text:"3–6 months of expenses in a high-yield savings account"},
+            {icon:"📈",label:"Invest Early",text:"$500/mo at 7% avg return grows to ~$600K over 30 years"},
+            {icon:"💳",label:"Pay Yourself First",text:"Auto-transfer savings on payday before anything else"},
+          ].map((r,i)=>(
+            <div key={i} style={{display:"flex",gap:12,padding:"10px 0",borderBottom:i<3?"1px solid #2d3148":"none"}}>
+              <span style={{fontSize:18}}>{r.icon}</span>
+              <div>
+                <div style={{fontSize:12,color:"#6ee7b7",fontWeight:"bold",marginBottom:2}}>{r.label}</div>
+                <div style={{fontSize:12,color:"#b8c4d0",lineHeight:1.6}}>{r.text}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Reset */}
+        <div className="card" style={{textAlign:"center"}}>
+          <div style={{fontSize:12,color:"#94a3b8",marginBottom:10}}>Start fresh with a clean slate</div>
+          <button onClick={()=>{if(window.confirm("Reset all data? This cannot be undone.")){setCats(DEF_CATS);setBudgets({});setGoals(DEF_GOALS);setTxs(DEF_TXS);setIncomes({"default":3000});}}}
+            style={{background:"none",border:"1px solid #7f1d1d",borderRadius:8,color:"#f87171",padding:"9px 22px",cursor:"pointer",fontFamily:"Georgia,serif",fontSize:13}}>
+            Reset All Data
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── App (state) ───────────────────────────────────────────────────────────────
+function App(){
+  const [tab,       setTab]     = useState("budget");
+  const [year,      setYear]    = useState(()=>load("year", CUR_YEAR));
+  const [month,     setMonth]   = useState(()=>load("month",0));
+  const [cats,      setCats]    = useState(()=>load("cats",DEF_CATS));
+  const [budgets,   setBudgets] = useState(()=>load("budgets",{}));
+  const [txs,       setTxs]     = useState(()=>load("txs",DEF_TXS));
+  const [goals,     setGoals]   = useState(()=>load("goals",DEF_GOALS));
+  const [dismissed, setDism]    = useState(()=>load("dismissed",[]));
+
+  // Per-month income (change #5) — stored as {"2026-01":3000, "default":3000}
+  const [incomes,   setIncomes] = useState(()=>load("incomes",{"default":3000}));
+
+  const mk = mkKey(year, month);
+
+  // Get income for current month (falls back to most recent or default)
+  const monthIncome = useMemo(()=>{
+    if(incomes[mk]!==undefined) return incomes[mk];
+    // carry forward from nearest prior month
+    const keys=Object.keys(incomes).filter(k=>k!=="default").sort();
+    const prev=keys.filter(k=>k<mk).pop();
+    return prev?incomes[prev]:incomes["default"]||3000;
+  },[incomes,mk]);
+
+  const setMonthIncome = useCallback((val)=>{
+    setIncomes(p=>({...p,[mk]:val}));
+  },[mk]);
+
+  useEffect(()=>save("year",year),[year]);
+  useEffect(()=>save("month",month),[month]);
+  useEffect(()=>save("cats",cats),[cats]);
+  useEffect(()=>save("budgets",budgets),[budgets]);
+  useEffect(()=>save("txs",txs),[txs]);
+  useEffect(()=>save("goals",goals),[goals]);
+  useEffect(()=>save("dismissed",dismissed),[dismissed]);
+  useEffect(()=>save("incomes",incomes),[incomes]);
+
+  const monthBudget = useMemo(()=>{
+    if(budgets[mk]) return budgets[mk];
+    const keys=Object.keys(budgets).sort(), prev=keys.filter(k=>k<mk).pop();
+    return prev?{...budgets[prev]}:{...DEF_BASE_BUDGET};
+  },[budgets,mk]);
+
+  const setBudgetAmt = useCallback((catId,val)=>{
+    setBudgets(p=>({...p,[mk]:{...(p[mk]||monthBudget),[catId]:Math.max(0,parseInt(val)||0)}}));
+  },[mk,monthBudget]);
+
+  const monthTxs     = useMemo(()=>txs.filter(t=>t.date.startsWith(mk)),[txs,mk]);
+  const txByCat      = useMemo(()=>{const m={};monthTxs.forEach(t=>{m[t.cat]=(m[t.cat]||0)+t.amount;});return m;},[monthTxs]);
+  const totalBudgeted= useMemo(()=>cats.reduce((s,c)=>s+(monthBudget[c.id]||0),0),[cats,monthBudget]);
+  const totalSpent   = useMemo(()=>monthTxs.reduce((s,t)=>s+t.amount,0),[monthTxs]);
+
+  // savings = income - spent (change #3)
+  const savings    = Math.max(0, monthIncome - totalSpent);
+  const savingsRate= monthIncome>0 ? Math.round((savings/monthIncome)*100) : 0;
+
+  const alerts = cats.filter(c=>{
+    const sp=txByCat[c.id]||0, bu=monthBudget[c.id]||0;
+    return bu>0&&sp>bu*0.8&&!dismissed.includes(`${mk}-${c.id}`);
+  });
+  const dismissAlert = id=>setDism(p=>[...p,`${mk}-${id}`]);
+
+  const yearProps = { year, dec:()=>setYear(y=>y-1), inc:()=>setYear(y=>y+1) };
+  const shared = {year, month, setMonth, cats, yearProps};
+
+  const TABS=[
+    {id:"budget",      icon:"📊",label:"Budget"},
+    {id:"transactions",icon:"📝",label:"Log"},
+    {id:"goals",       icon:"🎯",label:"Goals"},
+    {id:"yearly",      icon:"📅",label:"Year"},
+    {id:"advisor",     icon:"💡",label:"Advisor"},
+  ];
+
+  return(
+    <div>
+      {tab==="budget"&&<BudgetTab {...shared} monthIncome={monthIncome} setMonthIncome={setMonthIncome} setCats={setCats} monthBudget={monthBudget} setBudgetAmt={setBudgetAmt} txByCat={txByCat} totalBudgeted={totalBudgeted} totalSpent={totalSpent} savings={savings} savingsRate={savingsRate} alerts={alerts} dismissAlert={dismissAlert} monthTxs={monthTxs}/>}
+      {tab==="transactions"&&<TransactionsTab {...shared} monthBudget={monthBudget} monthTxs={monthTxs} txByCat={txByCat} totalSpent={totalSpent} setTxs={setTxs}/>}
+      {tab==="goals"&&<GoalsTab year={year} month={month} goals={goals} setGoals={setGoals} savings={savings} mk={mk} yearProps={yearProps}/>}
+      {tab==="yearly"&&<YearlyTab year={year} month={month} setMonth={setMonth} cats={cats} budgets={budgets} txs={txs} incomes={incomes} goals={goals} yearProps={yearProps}/>}
+      {tab==="advisor"&&<AdvisorTab month={month} year={year} monthIncome={monthIncome} totalBudgeted={totalBudgeted} totalSpent={totalSpent} savings={savings} savingsRate={savingsRate} cats={cats} monthBudget={monthBudget} txByCat={txByCat} goals={goals} monthTxs={monthTxs} allTxs={txs} incomes={incomes} setCats={setCats} setBudgets={setBudgets} setGoals={setGoals} setTxs={setTxs} setIncomes={setIncomes} yearProps={yearProps}/>}
+      <nav className="bnav">
+        {TABS.map(t=>(
+          <button key={t.id} onClick={()=>setTab(t.id)} className={tab===t.id?"active":""}>
+            <span className="bi">{t.icon}</span>{t.label}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+
+<script>
+let dp;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;document.getElementById("ibanner").style.display="flex";});
+document.getElementById("ibtn").addEventListener("click",async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;document.getElementById("ibanner").style.display="none";});
+document.getElementById("iclose").addEventListener("click",()=>document.getElementById("ibanner").style.display="none");
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone){
+  setTimeout(()=>{
+    const b=document.createElement("div");
+    b.style.cssText="position:fixed;bottom:80px;left:12px;right:12px;background:#1a1d27;border:1px solid #2d3148;border-radius:12px;padding:14px 16px;font-family:Georgia,serif;font-size:13px;color:#e2e8f0;z-index:300;line-height:1.7;box-shadow:0 4px 20px rgba(0,0,0,0.5);";
+    b.innerHTML='📲 <b style="color:#6ee7b7">Add to Home Screen:</b> Tap Share ⬆ in Safari → <b>"Add to Home Screen"</b>. <button onclick="this.parentElement.remove()" style="float:right;background:none;border:none;color:#6b7280;font-size:20px;cursor:pointer;margin-top:-4px;">×</button>';
+    document.body.appendChild(b);
+  },1800);
+}
+</script>
+</body>
+</html>
